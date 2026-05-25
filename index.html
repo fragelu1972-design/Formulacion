@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Exploradores de Áreas! - 5º Primaria</title>
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --secondary: #FF9800;
+            --bg: #eef2f5;
+            --card-bg: #ffffff;
+            --text: #333;
+            --accent: #2196F3;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #2e7d32;
+            text-align: center;
+            margin: 5px 0;
+            font-size: 1.4rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+            background: #e0e0e0;
+            padding: 4px;
+            border-radius: 30px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: transparent;
+            color: #555;
+            white-space: nowrap;
+        }
+
+        .nav-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 850px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .view-section {
+            display: none;
+            flex-direction: column;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        /* --- TABS FIGURAS RESPONSIVOS --- */
+        .tabs-figuras {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+
+        .tab-fig {
+            flex: 1;
+            min-width: 70px;
+            text-align: center;
+            padding: 6px 2px;
+            background: #eee;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .tab-fig.active {
+            background: #e8f5e9;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .lab-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* --- REDISEÑO RESPONSIVO DE LA PIZARRA --- */
+        .canvas-container {
+            background-color: #fafafa;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: row; /* En PC uno al lado del otro */
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            gap: 15px;
+        }
+
+        .canvas-figura {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 180px;
+        }
+
+        .canvas-pizarra {
+            flex: 1;
+            background: #fff3e0;
+            border-left: 5px solid var(--secondary);
+            border-radius: 6px;
+            padding: 15px;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .pizarra-titulo {
+            font-size: 1.1rem;
+            color: #e65100;
+            font-weight: bold;
+            margin-bottom: 8px;
+            border-bottom: 1px dashed #ffb74d;
+            padding-bottom: 4px;
+        }
+
+        .pizarra-formula {
+            font-size: 1.25rem;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        .pizarra-linea {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .controles-horizontal {
+            display: flex;
+            flex-direction: row;
+            gap: 15px;
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .control-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 0.85rem;
+        }
+
+        .control-group label {
+            font-weight: bold;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        /* --- JUEGO RESPONSIVO --- */
+        .quiz-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f5f5f5;
+            padding: 8px;
+            border-radius: 6px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .score-board {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .level-selector {
+            display: flex;
+            gap: 3px;
+            background: #ddd;
+            padding: 2px;
+            border-radius: 20px;
+        }
+
+        .lvl-btn {
+            border: none;
+            background: transparent;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .lvl-btn.active {
+            background: #7e57c2;
+            color: white;
+        }
+
+        .quiz-canvas {
+            background: #fafafa;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            min-height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Una sola columna en móvil para evitar cortes */
+            gap: 8px;
+        }
+
+        .option-btn {
+            padding: 12px 8px;
+            font-size: 0.85rem;
+            background: #fff;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            overflow-x: auto; /* Permite scroll interno si la fórmula es muy grande */
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .feedback {
+            font-size: 1rem;
+            font-weight: bold;
+            min-height: 22px;
+            text-align: center;
+        }
+
+        .quiz-formula-box {
+            background: #e1f5fe;
+            border-left: 4px solid #03a9f4;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .btn-next {
+            padding: 8px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: none;
+            margin: 0 auto;
+        }
+
+        /* --- NUEVO SISTEMA FLEXBOX PARA FRACCIONES (MÓVIL FRIENDLY) --- */
+        .frac-container {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            align-items: center;
+            justify-content: center;
+            margin: 0 4px;
+            line-height: 1;
+        }
+        
+        .frac-num {
+            border-bottom: 1.5px solid #333;
+            padding: 0 4px 2px 4px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .frac-den {
+            padding: 2px 4px 0 4px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        svg {
+            filter: drop-shadow(1px 2px 3px rgba(0,0,0,0.12));
+            background-image: 
+                linear-gradient(to right, #e8e8e8 1px, transparent 1px),
+                linear-gradient(to bottom, #e8e8e8 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            max-width: 100%;
+        }
+        
+        .quiz-text {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 12px;
+            font-weight: bold;
+            fill: #000000;
+        }
+
+        /* --- MEDIA QUERIES APARTADO MÓVIL CRÍTICO --- */
+        @media (max-width: 600px) {
+            .canvas-container {
+                flex-direction: column; /* La figura arriba, la pizarra abajo */
+                padding: 10px;
+            }
+            .canvas-pizarra {
+                margin-left: 0;
+                border-left: none;
+                border-top: 5px solid var(--secondary);
+                padding: 10px;
+            }
+            .controles-horizontal {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .pizarra-formula {
+                font-size: 1.15rem;
+            }
+            .option-btn {
+                font-size: 0.75rem; /* Letra un poco más pequeña para evitar desbordes */
+                padding: 10px 5px;
+            }
+            .frac-container {
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (min-width: 601px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr; /* Dos columnas solo en pantallas grandes */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📐 ¡Exploradores de Áreas!</h1>
+
+    <div class="nav-menu">
+        <button class="nav-btn active" onclick="switchView('laboratorio')">🔬 1. Laboratorio</button>
+        <button class="nav-btn" onclick="switchView('gimnasio')">🏆 2. Juego</button>
+    </div>
+
+    <div class="app-container">
+
+        <div id="laboratorio" class="view-section active">
+            <div class="tabs-figuras">
+                <div class="tab-fig active" onclick="selectLabFigura('cuadrado')">Cuadrado</div>
+                <div class="tab-fig" onclick="selectLabFigura('rectangulo')">Rectángulo</div>
+                <div class="tab-fig" onclick="selectLabFigura('triangulo')">Triángulo</div>
+                <div class="tab-fig" onclick="selectLabFigura('rombo')">Rombo</div>
+                <div class="tab-fig" onclick="selectLabFigura('romboide')">Romboide</div>
+            </div>
+
+            <div class="lab-content">
+                <div class="canvas-container">
+                    <div class="canvas-figura" id="lab-canvas-figura"></div>
+                    <div class="canvas-pizarra" id="lab-canvas-pizarra"></div>
+                </div>
+                
+                <div class="controles-horizontal">
+                    <div class="control-group" id="ctrl-1">
+                        <label id="lbl-val1">Lado: <span id="txt-val1">5</span> cm</label>
+                        <input type="range" id="inp-val1" min="1" max="10" step="1" value="5" oninput="updateLab()">
+                    </div>
+                    <div class="control-group" id="ctrl-2" style="display:none;">
+                        <label id="lbl-val2">Altura: <span id="txt-val2">4</span> cm</label>
+                        <input type="range" id="inp-val2" min="1" max="10" step="1" value="4" oninput="updateLab()">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="gimnasio" class="view-section">
+            <div class="quiz-box">
+                <div class="quiz-header">
+                    <div class="score-board">
+                        Puntos: <span id="score" style="color:var(--primary)">0</span> | Pregunta: <span id="question-count">1</span>
+                    </div>
+                    <div class="level-selector">
+                        <button id="lvl1-btn" class="lvl-btn active" onclick="changeLevel(1)">Nivel 1</button>
+                        <button id="lvl2-btn" class="lvl-btn" onclick="changeLevel(2)">Nivel 2</button>
+                    </div>
+                </div>
+                
+                <p id="quiz-instruction" style="font-weight: bold; font-size: 0.9rem; margin: 4px 0; text-align: center;"></p>
+
+                <div class="quiz-canvas" id="quiz-canvas"></div>
+                <div class="options-grid" id="options-container"></div>
+                <div class="feedback" id="quiz-feedback"></div>
+                <div class="quiz-formula-box" id="quiz-formula-explanation"></div>
+                
+                <button class="btn-next" id="btn-next" onclick="nextQuestion()">Siguiente ➡️</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(section => section.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            
+            if(event) {
+                event.target.classList.add('active');
+            }
+            if(viewId === 'gimnasio') resetQuiz();
+        }
+
+        // Genera la fracción limpia usando Flexbox responsivo
+        function makeFracHTML(numerador, denominador) {
+            return `<span class="frac-container"><span class="frac-num">${numerador}</span><span class="frac-den">${denominador}</span></span>`;
+        }
+
+        // --- LABORATORIO ---
+        let currentLabFigura = 'cuadrado';
+
+        function selectLabFigura(figura) {
+            currentLabFigura = figura;
+            document.querySelectorAll('.tab-fig').forEach(tab => tab.classList.remove('active'));
+            if(event) event.target.classList.add('active');
+
+            const ctrl2 = document.getElementById('ctrl-2');
+            const lbl1 = document.getElementById('lbl-val1');
+            const lbl2 = document.getElementById('lbl-val2');
+            const inp1 = document.getElementById('inp-val1');
+            const inp2 = document.getElementById('inp-val2');
+
+            inp1.value = 5;
+            inp2.value = 4;
+
+            if (figura === 'cuadrado') {
+                ctrl2.style.display = 'none';
+                lbl1.innerHTML = 'Lado: <span id="txt-val1">5</span> cm';
+            } else if (figura === 'rectangulo' || figura === 'romboide' || figura === 'triangulo') {
+                ctrl2.style.display = 'flex';
+                lbl1.innerHTML = 'Base (b): <span id="txt-val1">5</span> cm';
+                lbl2.innerHTML = 'Altura (h): <span id="txt-val2">4</span> cm';
+            } else if (figura === 'rombo') {
+                ctrl2.style.display = 'flex';
+                lbl1.innerHTML = 'Diag. Mayor (D): <span id="txt-val1">6</span> cm';
+                lbl2.innerHTML = 'Diag. Menor (d): <span id="txt-val2">4</span> cm';
+                inp1.value = 6;
+                inp2.value = 4;
+            }
+            updateLab();
+        }
+
+        function updateLab() {
+            const val1 = parseInt(document.getElementById('inp-val1').value);
+            const val2 = parseInt(document.getElementById('inp-val2').value);
+            
+            document.getElementById('txt-val1').innerText = val1;
+            if(document.getElementById('txt-val2')) document.getElementById('txt-val2').innerText = val2;
+
+            const canvasFig = document.getElementById('lab-canvas-figura');
+            const canvasPiz = document.getElementById('lab-canvas-pizarra');
+            
+            const u = 20; 
+            let svgHtml = '';
+            let area = 0;
+            let titulo = '';
+            let formulaHtml = '';
+
+            function getGridLines(w, h) {
+                let lines = '';
+                for(let i = 1; i < w; i++) lines += `<line x1="${i*u}" y1="0" x2="${i*u}" y2="${h*u}" stroke="rgba(0,0,0,0.12)" stroke-width="1" />`;
+                for(let j = 1; j < h; j++) lines += `<line x1="0" y1="${j*u}" x2="${w*u}" y2="${j*u}" stroke="rgba(0,0,0,0.12)" stroke-width="1" />`;
+                return lines;
+            }
+
+            if (currentLabFigura === 'cuadrado') {
+                area = val1 * val1;
+                let size = val1 * u;
+                svgHtml = `<svg width="${size}" height="${size}">
+                            <rect width="${size}" height="${size}" fill="#FFCA28" fill-opacity="0.75" stroke="#FF9800" stroke-width="2.5"/>
+                            ${getGridLines(val1, val1)}
+                            <rect width="${size}" height="${size}" fill="none" stroke="#FF9800" stroke-width="2.5"/>
+                            <text x="${size/2}" y="${size/2 + 5}" font-weight="bold" fill="#000" text-anchor="middle" font-size="14">${area} cm²</text>
+                           </svg>`;
+                titulo = "Área del Cuadrado";
+                formulaHtml = `
+                    <div class="pizarra-linea"><b>Fórmula:</b> &nbsp; A = l × l</div>
+                    <div class="pizarra-linea"><b>Datos:</b> &nbsp;&nbsp;&nbsp; A = ${val1} × ${val1}</div>
+                    <div class="pizarra-linea"><b>Área:</b> &nbsp;&nbsp;&nbsp;&nbsp; A = <strong>${area} cm²</strong></div>`;
+            } 
+            else if (currentLabFigura === 'rectangulo') {
+                area = val1 * val2;
+                let w = val1 * u;
+                let h = val2 * u;
+                svgHtml = `<svg width="${w}" height="${h}">
+                            <rect width="${w}" height="${h}" fill="#42A5F5" fill-opacity="0.75" stroke="#1E88E5" stroke-width="2.5"/>
+                            ${getGridLines(val1, val2)}
+                            <rect width="${w}" height="${h}" fill="none" stroke="#1E88E5" stroke-width="2.5"/>
+                            <text x="${w/2}" y="${h/2 + 5}" font-weight="bold" fill="#000" text-anchor="middle" font-size="14">${area} cm²</text>
+                           </svg>`;
+                titulo = "Área del Rectángulo";
+                formulaHtml = `
+                    <div class="pizarra-linea"><b>Fórmula:</b> &nbsp; A = b × h</div>
+                    <div class="pizarra-linea"><b>Datos:</b> &nbsp;&nbsp;&nbsp; A = ${val1} × ${val2}</div>
+                    <div class="pizarra-linea"><b>Área:</b> &nbsp;&nbsp;&nbsp;&nbsp; A = <strong>${area} cm²</strong></div>`;
+            }
+            else if (currentLabFigura === 'triangulo') {
+                area = (val1 * val2) / 2;
+                let w = val1 * u;
+                let h = val2 * u;
+                svgHtml = `<svg width="${w}" height="${h}">
+                            <rect width="${w}" height="${h}" fill="none" stroke="#ccc" stroke-dasharray="2" />
+                            <polygon points="${w/2},0 0,${h} ${w},${h}" fill="#66BB6A" fill-opacity="0.75" stroke="#43A047" stroke-width="2.5"/>
+                            ${getGridLines(val1, val2)}
+                            <line x1="${w/2}" y1="0" x2="${w/2}" y2="${h}" stroke="#e53935" stroke-dasharray="3" stroke-width="2"/>
+                            <text x="${w/2}" y="${h - 6}" font-size="13" font-weight="bold" fill="#000" text-anchor="middle">${area} cm²</text>
+                           </svg>`;
+                titulo = "Área del Triángulo";
+                formulaHtml = `
+                    <div class="pizarra-linea"><b>Fórmula:</b> &nbsp; A = ${makeFracHTML('b × h', '2')}</div>
+                    <div class="pizarra-linea"><b>Datos:</b> &nbsp;&nbsp;&nbsp; A = ${makeFracHTML(`${val1} × ${val2}`, '2')}</div>
+                    <div class="pizarra-linea"><b>Área:</b> &nbsp;&nbsp;&nbsp;&nbsp; A = <strong>${area} cm²</strong></div>`;
+            }
+            else if (currentLabFigura === 'romboide') {
+                area = val1 * val2;
+                let w = val1 * u;
+                let h = val2 * u;
+                let shift = 2 * u; 
+                svgHtml = `<svg width="${w + shift}" height="${h}">
+                            <polygon points="${shift},0 ${w + shift},0 ${w},${h} 0,${h}" fill="#AB47BC" fill-opacity="0.7" stroke="#8E24AA" stroke-width="2.5"/>
+                            <line x1="${shift}" y1="0" x2="${shift}" y2="${h}" stroke="#FF9800" stroke-dasharray="3" stroke-width="2"/>
+                            <text x="${w/2 + shift/2}" y="${h/2 + 5}" font-weight="bold" fill="#000" text-anchor="middle" font-size="13">${area} cm²</text>
+                           </svg>`;
+                titulo = "Área del Romboide";
+                formulaHtml = `
+                    <div class="pizarra-linea"><b>Fórmula:</b> &nbsp; A = b × h</div>
+                    <div class="pizarra-linea"><b>Datos:</b> &nbsp;&nbsp;&nbsp; A = ${val1} × ${val2}</div>
+                    <div class="pizarra-linea"><b>Área:</b> &nbsp;&nbsp;&nbsp;&nbsp; A = <strong>${area} cm²</strong></div>`;
+            }
+            else if (currentLabFigura === 'rombo') {
+                area = (val1 * val2) / 2;
+                let w = val1 * u;
+                let h = val2 * u;
+                svgHtml = `<svg width="${w}" height="${h}">
+                            <rect width="${w}" height="${h}" fill="none" stroke="#ccc" stroke-dasharray="2" />
+                            <polygon points="${w/2},0 ${w},${h/2} ${w/2},${h} 0,${h/2}" fill="#26A69A" fill-opacity="0.75" stroke="#00897B" stroke-width="2.5"/>
+                            <line x1="${w/2}" y1="0" x2="${w/2}" y2="${h}" stroke="#b71c1c" stroke-width="1.5" stroke-dasharray="3"/>
+                            <line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="#0d47a1" stroke-width="1.5" stroke-dasharray="3"/>
+                            <text x="${w/2}" y="${h/2 + 5}" font-weight="bold" fill="#000" text-anchor="middle" font-size="13">${area} cm²</text>
+                           </svg>`;
+                titulo = "Área del Rombo";
+                formulaHtml = `
+                    <div class="pizarra-linea"><b>Fórmula:</b> &nbsp; A = ${makeFracHTML('D × d', '2')}</div>
+                    <div class="pizarra-linea"><b>Datos:</b> &nbsp;&nbsp;&nbsp; A = ${makeFracHTML(`${val1} × ${val2}`, '2')}</div>
+                    <div class="pizarra-linea"><b>Área:</b> &nbsp;&nbsp;&nbsp;&nbsp; A = <strong>${area} cm²</strong></div>`;
+            }
+
+            canvasFig.innerHTML = svgHtml;
+            canvasPiz.innerHTML = `<div class="pizarra-titulo">${titulo}</div><div class="pizarra-formula">${formulaHtml}</div>`;
+        }
+
+        // --- JUEGO ---
+        let score = 0;
+        let questionNum = 1;
+        let currentAnswer = 0;
+        let currentLevel = 1; 
+        
+        let activeFormulaStruct = { prefix: "", formula: "", calc: "", ans: "", v1: 0, v2: 0, type: "", hasFraction: false };
+        const figurasLista = ['cuadrado', 'rectangulo', 'triangulo', 'rombo', 'romboide'];
+
+        function changeLevel(lvl) {
+            currentLevel = lvl;
+            document.getElementById('lvl1-btn').classList.toggle('active', lvl === 1);
+            document.getElementById('lvl2-btn').classList.toggle('active', lvl === 2);
+            generateQuestion();
+        }
+
+        function resetQuiz() {
+            score = 0;
+            questionNum = 1;
+            document.getElementById('score').innerText = score;
+            generateQuestion();
+        }
+
+        function generateQuestion() {
+            document.getElementById('question-count').innerText = questionNum;
+            document.getElementById('quiz-feedback').innerText = '';
+            document.getElementById('btn-next').style.display = 'none';
+            document.getElementById('quiz-formula-explanation').style.display = 'none';
+            
+            let tipoRandom = figurasLista[Math.floor(Math.random() * figurasLista.length)];
+            let v1 = Math.floor(Math.random() * 4) + 4; 
+            let v2 = Math.floor(Math.random() * 3) + 3; 
+            if (v1 === v2 && tipoRandom !== 'cuadrado') v1 += 1;
+
+            let quizCanvas = document.getElementById('quiz-canvas');
+            let inst = document.getElementById('quiz-instruction');
+            let s = 18; 
+
+            if (tipoRandom === 'cuadrado') {
+                currentAnswer = v1 * v1;
+                inst.innerText = `Halla el área del cuadrado (Lado = ${v1} cm).`;
+                quizCanvas.innerHTML = `<svg width="${v1*s}" height="${v1*s}">
+                    <rect width="${v1*s}" height="${v1*s}" fill="#FFCA28" fill-opacity="0.8" stroke="#FF9800" stroke-width="2"/>
+                    <text x="6" y="16" class="quiz-text">${v1} cm</text>
+                </svg>`;
+                activeFormulaStruct = {
+                    type: 'cuadrado', prefix: "A", formula: "l × l", calc: `${v1} × ${v1}`, ans: `${currentAnswer} cm²`, v1: v1, v2: v1, hasFraction: false
+                };
+            } 
+            else if (tipoRandom === 'rectangulo') {
+                currentAnswer = v1 * v2;
+                inst.innerText = `Halla el área del rectángulo.`;
+                quizCanvas.innerHTML = `<svg width="${v1*s}" height="${v2*s + 18}">
+                    <rect width="${v1*s}" height="${v2*s}" fill="#42A5F5" fill-opacity="0.8" stroke="#1E88E5" stroke-width="2"/>
+                    <text x="${(v1*s)/2}" y="${v2*s + 14}" text-anchor="middle" class="quiz-text">${v1} cm</text>
+                    <text x="6" y="${(v2*s)/2 + 4}" class="quiz-text">${v2} cm</text>
+                </svg>`;
+                activeFormulaStruct = {
+                    type: 'rectangulo', prefix: "A", formula: "b × h", calc: `${v1} × ${v2}`, ans: `${currentAnswer} cm²`, v1: v1, v2: v2, hasFraction: false
+                };
+            }
+            else if (tipoRandom === 'triangulo') {
+                currentAnswer = (v1 * v2) / 2;
+                inst.innerText = `Encuentra el área de este triángulo.`;
+                quizCanvas.innerHTML = `<svg width="${v1*s}" height="${v2*s + 18}">
+                    <polygon points="${(v1*s)/2},0 0,${v2*s} ${v1*s},${v2*s}" fill="#66BB6A" fill-opacity="0.8" stroke="#43A047" stroke-width="2"/>
+                    <line x1="${(v1*s)/2}" y1="0" x2="${(v1*s)/2}" y2="${v2*s}" stroke="#e53935" stroke-dasharray="3" stroke-width="1.5"/>
+                    <text x="${(v1*s)/2}" y="${v2*s + 14}" text-anchor="middle" class="quiz-text">b = ${v1} cm</text>
+                    <text x="${(v1*s)/2 + 4}" y="${(v2*s)/2}" class="quiz-text">h = ${v2} cm</text>
+                </svg>`;
+                activeFormulaStruct = {
+                    type: 'triangulo', prefix: "A", formula: "b × h", calc: `${v1} × ${v2}`, ans: `${currentAnswer} cm²`, v1: v1, v2: v2, hasFraction: true
+                };
+            }
+            else if (tipoRandom === 'romboide') {
+                currentAnswer = v1 * v2;
+                inst.innerText = `Calcula el área del romboide.`;
+                let shift = 20;
+                quizCanvas.innerHTML = `<svg width="${v1*s + shift}" height="${v2*s + 18}">
+                    <polygon points="${shift},0 ${v1*s + shift},0 ${v1*s},${v2*s} 0,${v2*s}" fill="#AB47BC" fill-opacity="0.8" stroke="#8E24AA" stroke-width="2"/>
+                    <line x1="${shift}" y1="0" x2="${shift}" y2="${v2*s}" stroke="#FF9800" stroke-dasharray="3" stroke-width="1.5"/>
+                    <text x="${(v1*s)/2 + shift/2}" y="${v2*s + 14}" text-anchor="middle" class="quiz-text">b = ${v1} cm</text>
+                    <text x="${shift + 4}" y="${(v2*s)/2}" class="quiz-text">h = ${v2} cm</text>
+                </svg>`;
+                activeFormulaStruct = {
+                    type: 'romboide', prefix: "A", formula: "b × h", calc: `${v1} × ${v2}`, ans: `${currentAnswer} cm²`, v1: v1, v2: v2, hasFraction: false
+                };
+            }
+            else if (tipoRandom === 'rombo') {
+                currentAnswer = (v1 * v2) / 2;
+                inst.innerText = `Busca el área de este rombo.`;
+                let w = v1*s; let h = v2*s;
+                quizCanvas.innerHTML = `<svg width="${w}" height="${h}">
+                    <polygon points="${w/2},0 ${w},${h/2} ${w/2},${h} 0,${h/2}" fill="#26A69A" fill-opacity="0.8" stroke="#00897B" stroke-width="2"/>
+                    <line x1="${w/2}" y1="0" x2="${w/2}" y2="${h}" stroke="#b71c1c" stroke-dasharray="2"/>
+                    <line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="#0d47a1" stroke-dasharray="2"/>
+                    <text x="${w/2 + 4}" y="15" class="quiz-text">D = ${v1}</text>
+                    <text x="6" y="${h/2 - 4}" class="quiz-text">d = ${v2}</text>
+                </svg>`;
+                activeFormulaStruct = {
+                    type: 'rombo', prefix: "A", formula: "D × d", calc: `${v1} × ${v2}`, ans: `${currentAnswer} cm²`, v1: v1, v2: v2, hasFraction: true
+                };
+            }
+
+            generateOptions();
+        }
+
+        function generateOptions() {
+            let optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            let v1 = activeFormulaStruct.v1;
+            let v2 = activeFormulaStruct.v2;
+            let tipo = activeFormulaStruct.type;
+
+            let opcionesNivel1 = [];
+
+            // 1. OPCIÓN CORRECTA
+            let correctHtml = "";
+            if(activeFormulaStruct.hasFraction) {
+                correctHtml = `${activeFormulaStruct.prefix} = ${makeFracHTML(activeFormulaStruct.formula, '2')} = ${makeFracHTML(activeFormulaStruct.calc, '2')} = <b>${currentAnswer} cm²</b>`;
+            } else {
+                correctHtml = `${activeFormulaStruct.prefix} = ${activeFormulaStruct.formula} = ${activeFormulaStruct.calc} = <b>${currentAnswer} cm²</b>`;
+            }
+            opcionesNivel1.push({ isCorrect: true, htmlText: correctHtml });
+
+            // 2. DISTRACTOR CÁLCULO MALO
+            let badCalcResult = currentAnswer + (Math.random() > 0.5 ? 4 : -2);
+            if (badCalcResult <= 0 || badCalcResult === currentAnswer) badCalcResult = currentAnswer + 3;
+            let badCalcHtml = "";
+            if(activeFormulaStruct.hasFraction) {
+                badCalcHtml = `${activeFormulaStruct.prefix} = ${makeFracHTML(activeFormulaStruct.formula, '2')} = ${makeFracHTML(activeFormulaStruct.calc, '2')} = <b>${badCalcResult} cm²</b>`;
+            } else {
+                badCalcHtml = `${activeFormulaStruct.prefix} = ${activeFormulaStruct.formula} = ${activeFormulaStruct.calc} = <b>${badCalcResult} cm²</b>`;
+            }
+            opcionesNivel1.push({ isCorrect: false, htmlText: badCalcHtml });
+
+            // 3. DISTRACTOR FÓRMULA CAMBIADA (Omitir o forzar fracción erróneamente)
+            let fakeFormulaHtml = "";
+            if (tipo === 'triangulo' || tipo === 'rombo') {
+                let fStr = tipo === 'triangulo' ? "b × h" : "D × d";
+                fakeFormulaHtml = `${activeFormulaStruct.prefix} = ${fStr} = ${v1} × ${v2} = <b>${v1 * v2} cm²</b>`;
+            } else {
+                let form = tipo === 'cuadrado' ? "l × l" : "b × h";
+                fakeFormulaHtml = `${activeFormulaStruct.prefix} = ${makeFracHTML(form, '2')} = ${makeFracHTML(`${v1} × ${v2}`, '2')} = <b>${(v1 * v2) / 2} cm²</b>`;
+            }
+            opcionesNivel1.push({ isCorrect: false, htmlText: fakeFormulaHtml });
+
+            // 4. DISTRACTOR ERROR CONCEPTO (Suma en vez de multiplicación)
+            let fatalFormulaHtml = "";
+            if (tipo === 'cuadrado') {
+                fatalFormulaHtml = `${activeFormulaStruct.prefix} = l + l + l + l = ${v1} + ${v1} + ${v1} + ${v1} = <b>${v1*4} cm²</b>`;
+            } else if(activeFormulaStruct.hasFraction) {
+                fatalFormulaHtml = `${activeFormulaStruct.prefix} = ${makeFracHTML('b + h', '2')} = ${makeFracHTML(`${v1} + ${v2}`, '2')} = <b>${(v1 + v2)/2} cm²</b>`;
+            } else {
+                fatalFormulaHtml = `${activeFormulaStruct.prefix} = b + h = ${v1} + ${v2} = <b>${v1 + v2} cm²</b>`;
+            }
+            opcionesNivel1.push({ isCorrect: false, htmlText: fatalFormulaHtml });
+
+            // RENDER
+            if (currentLevel === 2) {
+                let numOptions = [currentAnswer, badCalcResult, (v1 * v2), (v1 + v2)];
+                numOptions = [...new Set(numOptions)].filter(n => n > 0);
+                while(numOptions.length < 4) { numOptions.push(currentAnswer + Math.floor(Math.random()*10) + 1); }
+                numOptions.sort(() => Math.random() - 0.5);
+
+                numOptions.forEach(num => {
+                    let btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerHTML = `<b>${num} cm²</b>`;
+                    btn.onclick = () => checkAnswer(num === currentAnswer, btn);
+                    optionsContainer.appendChild(btn);
+                });
+            } else {
+                opcionesNivel1.sort(() => Math.random() - 0.5);
+                opcionesNivel1.forEach(opt => {
+                    let btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.innerHTML = opt.htmlText;
+                    btn.onclick = () => checkAnswer(opt.isCorrect, btn);
+                    optionsContainer.appendChild(btn);
+                });
+            }
+        }
+
+        function checkAnswer(isCorrect, selectedBtn) {
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+            let feedback = document.getElementById('quiz-feedback');
+            let formulaBox = document.getElementById('quiz-formula-explanation');
+            
+            let fullCorrectText = "";
+            if(activeFormulaStruct.hasFraction) {
+                fullCorrectText = `${activeFormulaStruct.prefix} = ${makeFracHTML(activeFormulaStruct.formula, '2')} = ${makeFracHTML(activeFormulaStruct.calc, '2')} = <strong>${activeFormulaStruct.ans}</strong>`;
+            } else {
+                fullCorrectText = `${activeFormulaStruct.prefix} = ${activeFormulaStruct.formula} = ${activeFormulaStruct.calc} = <strong>${activeFormulaStruct.ans}</strong>`;
+            }
+
+            if (isCorrect) {
+                feedback.innerHTML = "🟢 ¡Perfecto! Dominas la estructura formal. 🎉";
+                feedback.style.color = "green";
+                score += 10;
+                document.getElementById('score').innerText = score;
+                selectedBtn.style.background = "#c8e6c9";
+                selectedBtn.style.borderColor = "green";
+            } else {
+                feedback.innerHTML = `🔴 ¡Casi! Fíjate bien en el desarrollo de la operación.`;
+                feedback.style.color = "red";
+                selectedBtn.style.background = "#ffcdd2";
+                selectedBtn.style.borderColor = "red";
+            }
+            
+            formulaBox.innerHTML = `<div style="display:flex; align-items:center; justify-content:center; flex-wrap:wrap;"><b>El desarrollo exacto es:</b> &nbsp; ${fullCorrectText}</div>`;
+            formulaBox.style.display = "block";
+            
+            document.getElementById('btn-next').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            questionNum++;
+            generateQuestion();
+        }
+
+        window.onload = function() {
+            updateLab();
+        };
+    </script>
+</body>
+</html>
